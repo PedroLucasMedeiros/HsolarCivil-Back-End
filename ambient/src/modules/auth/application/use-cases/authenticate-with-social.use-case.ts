@@ -6,6 +6,8 @@ import type { SocialProfile } from "../ports/oauth-provide.port"
 import type { TokenServicePort } from "../ports/token-service.port"
 import type { UserRepositoryPort } from "../ports/user-repository.port"
 
+
+// lembre-se: Uma interface não cria nada que roda no código; ela apenas desenha o molde de como um objeto deve parecer.
 export interface AuthenticateWithSocialInput {
     provider: string;
     authorizationCode: string;
@@ -16,6 +18,20 @@ export interface AuthenticateWithSocialOutPut{
     user: {id:string; email:string; name:string; role:Role}
 }
 
+//  private readonly: é um jeito encurtado de o type script escrever em um construtor
+
+// // Jeito longo:
+// class Carro {
+//   private readonly marca: string;
+//   constructor(marca: string) {
+//     this.marca = marca;
+//   }
+// }
+
+// // Jeito curto do TypeScript (faz exatamente a mesma coisa!):
+// class Carro {
+//   constructor(private readonly marca: string) {}
+// }
 export class AuthenticateWithSocialUseCase {
     constructor(
         private readonly providerFactory: OAuthProviderFactoryPort,
@@ -24,7 +40,8 @@ export class AuthenticateWithSocialUseCase {
         private readonly idGenerator: IdGeneratorPort,
     ){}
 
-    async execute(input: AuthenticateWithSocialInput): Promise<AuthenticateWithSocialOutPut> {
+    // lembre-se que funções são apenas processamento de parametors diante de um contexto
+    async execute(input: AuthenticateWithSocialInput): Promise<AuthenticateWithSocialOutPut> {// aquei é a exec da interface AuthenticateWithSocialOutPut
         const provider = this.providerFactory.create(input.provider);
         const profile = await provider.authenticate(input.authorizationCode);
 
@@ -48,7 +65,6 @@ export class AuthenticateWithSocialUseCase {
               name: profile.name,
               provider: profile.provider,
               providerUserId: profile.providerIdUser,
-
         })
 
         const existingAdmin = await this.userRepository.findAdmin();
