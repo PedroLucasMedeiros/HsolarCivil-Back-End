@@ -1,6 +1,6 @@
-import type { OAuthProviderPort, SocialProfile } from "../../../application/ports/oauth-provide.port";
-import { OAuthAuthenticationError } from "../../../application/errors/application.errors";
-import type { OAuthClientConfig } from "./oauth-client-config";
+import type { OAuthProviderPort, SocialProfile } from "../../../application/ports/oauth-provide.port.js";
+import { OAuthAuthenticationError } from "../../../application/errors/application.errors.js";
+import type { OAuthClientConfig } from "./oauth-client-config.js";
 
 interface GoogleUserInfo {
     sub: string;

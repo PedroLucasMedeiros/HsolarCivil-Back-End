@@ -18,3 +18,17 @@ export class InvalidTokenError extends Error {
     this.name = 'InvalidTokenError'
   }
 }
+
+export class UserNotFoundError extends Error {
+  constructor(){
+    super('User not found')
+    this.name = 'UserNotFoundError'
+  }
+}
+
+export class ForbiddenError extends Error {
+  constructor() {
+    super('You do not have permission to access this resouce')
+    this.name = 'ForbiddenError';
+  }
+}

@@ -1,10 +1,10 @@
-import { User } from "../../domain/entities/user.entity"
-import type { Role } from "../../domain/value-object/role.vo"
-import type { IdGeneratorPort } from "../ports/id-generator.port"
-import type { OAuthProviderFactoryPort } from "../ports/oauth-provider-factory.port"
-import type { SocialProfile } from "../ports/oauth-provide.port"
-import type { TokenServicePort } from "../ports/token-service.port"
-import type { UserRepositoryPort } from "../ports/user-repository.port"
+import { User } from "../../domain/entities/user.entity.js"
+import type { Role } from "../../domain/value-object/role.vo.js"
+import type { IdGeneratorPort } from "../ports/id-generator.port.js"
+import type { OAuthProviderFactoryPort } from "../ports/oauth-provider-factory.port.js"
+import type { SocialProfile } from "../ports/oauth-provide.port.js"
+import type { TokenServicePort } from "../ports/token-service.port.js"
+import type { UserRepositoryPort } from "../ports/user-repository.port.js"
 
 
 // lembre-se: Uma interface não cria nada que roda no código; ela apenas desenha o molde de como um objeto deve parecer.

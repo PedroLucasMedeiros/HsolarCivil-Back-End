@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { IdGeneratorPort } from './modules/auth/application/ports/id-generator.port';
-
+import type { IdGeneratorPort } from './modules/auth/application/ports/id-generator.port.js'; 
 class UuidGenerator implements IdGeneratorPort{
     generate(): string {
         return randomUUID()

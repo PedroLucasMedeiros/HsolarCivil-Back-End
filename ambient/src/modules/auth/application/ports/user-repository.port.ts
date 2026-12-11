@@ -1,5 +1,5 @@
-import type { User, SocialProvider } from "../../domain/entities/user.entity";
-import { Role } from "../../domain/value-object/role.vo";
+import type { User,SocialProvider } from "../../domain/entities/user.entity.js";
+import { Role } from "../../domain/value-object/role.vo.js";
 
 export interface UserRepositoryPort{
     findById(id:string): Promise<User|null>;

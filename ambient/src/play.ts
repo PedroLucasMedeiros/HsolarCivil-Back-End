@@ -1,4 +1,4 @@
-import { User } from "./modules/auth/domain/entities/user.entity";
+import { User } from "./modules/auth/domain/entities/user.entity.js";
 
 const user = User.create({
   id: '1',

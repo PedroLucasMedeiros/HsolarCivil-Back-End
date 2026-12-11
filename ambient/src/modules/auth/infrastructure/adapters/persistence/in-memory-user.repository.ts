@@ -1,5 +1,5 @@
-import type { User, SocialProvider } from "../../../domain/entities/user.entity";
-import type { UserRepositoryPort } from "../../../application/ports/user-repository.port";
+import type { User, SocialProvider } from "../../../domain/entities/user.entity.js";
+import type { UserRepositoryPort } from "../../../application/ports/user-repository.port.js";
 
 export class InMemoryUserRepository implements UserRepositoryPort {
     private readonly users = new Map<string, User>();
