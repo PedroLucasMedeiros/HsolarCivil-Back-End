@@ -8,6 +8,10 @@ import { OAuthClientConfig } from "./infrastructure/adapters/oauth/oauth-client-
 import { OAuthProviderFactory } from "./infrastructure/adapters/oauth/oauth-provider.factory.js";
 import { InMemoryUserRepository } from "./infrastructure/adapters/persistence/in-memory-user.repository.js";
 import { JoseTokenService } from "./infrastructure/adapters/token/jose-token.service.js";
+import type { Db } from 'mongodb';
+import { MongoUserRepository } from './infrastructure/adapters/persistence/mongo/mongo-user.repository.js';
+import { ensureUserIndexes } from './infrastructure/adapters/persistence/mongo/user.indexes.js';
+import type { UserDocument } from './infrastructure/adapters/persistence/mongo/user.document.js';
 
 export interface AuthModuleConfig {
 jwtSecret: string;
@@ -16,9 +20,15 @@ jwtSecret: string;
   linkedin: OAuthClientConfig;
 }
 
-export function createAuthModule(config: AuthModuleConfig){
-    const userRepository = new InMemoryUserRepository
-    const idGenerator = new UuidIdGenerator
+
+export async function createAuthModule(config: AuthModuleConfig, db: Db) {
+    const users = db.collection<UserDocument>('users');
+    await ensureUserIndexes(users);
+
+  // Adapters (driven)
+    const userRepository = new MongoUserRepository(users);
+    const idGenerator = new UuidIdGenerator();
+
     const tokenService = new JoseTokenService(config.jwtSecret, config.jwtExpiresInSeconds)
     const providerFactory = new OAuthProviderFactory([
         new GoogleOAuthProvider(config.google),
@@ -32,8 +42,9 @@ export function createAuthModule(config: AuthModuleConfig){
             tokenService,
             idGenerator
         ),
-        GetAuthorizationUrl: new GetAuthorizationUrlUseCase(providerFactory),
-        GetCurrentUser: new GetCurrentUserUseCase(userRepository),
+        getAuthorizationUrl: new GetAuthorizationUrlUseCase(providerFactory),
+        getCurrentUser: new GetCurrentUserUseCase(userRepository),
         tokenService
     }
 }
+

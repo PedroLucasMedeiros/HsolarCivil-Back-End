@@ -5,6 +5,8 @@ import type { OAuthProviderFactoryPort } from "../ports/oauth-provider-factory.p
 import type { SocialProfile } from "../ports/oauth-provide.port.js"
 import type { TokenServicePort } from "../ports/token-service.port.js"
 import type { UserRepositoryPort } from "../ports/user-repository.port.js"
+import { AdminAlreadyExistsError } from '../../domain/errors/domain.errors.js';
+import { UserAlreadyRegisteredError } from '../errors/application.errors.js';
 
 
 // lembre-se: Uma interface não cria nada que roda no código; ela apenas desenha o molde de como um objeto deve parecer.
@@ -58,21 +60,47 @@ export class AuthenticateWithSocialUseCase {
         };
     }
 
-    private async registerNewUser(profile: SocialProfile): Promise<User>{
-        const user = User.create({
-              id: this.idGenerator.generate(),
-              email: profile.email,
-              name: profile.name,
-              provider: profile.provider,
-              providerUserId: profile.providerIdUser,
-        })
-
-        const existingAdmin = await this.userRepository.findAdmin();
-        if (!existingAdmin) {
-        user.promoteToAdmin();
+    private async registerNewUser(profile: SocialProfile): Promise<User> {
+    try {
+        return await this.createAndSave(profile);
+    } catch (error) {
+        // Outra requisição cadastrou este mesmo usuário social primeiro: reaproveita.
+        if (error instanceof UserAlreadyRegisteredError) {
+        const existing = await this.userRepository.findByProvide(
+            profile.provider,
+            profile.providerIdUser,
+        );
+        if (existing) return existing;
+        }
+        throw error;
+    }
     }
 
-        await this.userRepository.save(user);
-        return user;
+    private async createAndSave(profile: SocialProfile): Promise<User> {
+    const adminSlotFree = (await this.userRepository.findAdmin()) === null;
+
+    try {
+        return await this.persist(profile, adminSlotFree);
+    } catch (error) {
+        // Perdemos a corrida pela vaga de ADMIN: cadastra como DEFAULT.
+        if (adminSlotFree && error instanceof AdminAlreadyExistsError) {
+        return this.persist(profile, false);
+        }
+        throw error;
+    }
+    }
+
+    private async persist(profile: SocialProfile, asAdmin: boolean): Promise<User> {
+    const user = User.create({
+        id: this.idGenerator.generate(),
+        email: profile.email,
+        name: profile.name,
+        provider: profile.provider,
+        providerUserId: profile.providerIdUser,
+    });
+    if (asAdmin) user.promoteToAdmin();
+
+    await this.userRepository.save(user);
+    return user;
     }
 }

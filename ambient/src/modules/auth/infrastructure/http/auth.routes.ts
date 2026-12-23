@@ -7,6 +7,7 @@ import type { AuthenticateWithSocialUseCase } from '../../application/use-cases/
 import type { GetAuthorizationUrlUseCase } from '../../application/use-cases/get-authorization-url.use-case.js';
 import type { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case.js';
 import { InvalidOAuthStateError } from './http.errors.js';
+import '@fastify/cookie'
 
 export interface AuthRoutesDeps {
   authenticateWithSocial: AuthenticateWithSocialUseCase;

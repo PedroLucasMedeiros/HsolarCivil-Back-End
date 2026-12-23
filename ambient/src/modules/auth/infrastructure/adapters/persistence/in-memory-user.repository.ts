@@ -1,5 +1,7 @@
 import type { User, SocialProvider } from "../../../domain/entities/user.entity.js";
 import type { UserRepositoryPort } from "../../../application/ports/user-repository.port.js";
+import { AdminAlreadyExistsError } from '../../../domain/errors/domain.errors.js';
+import { UserAlreadyRegisteredError } from '../../../application/errors/application.errors.js';
 
 export class InMemoryUserRepository implements UserRepositoryPort {
     private readonly users = new Map<string, User>();
@@ -23,6 +25,13 @@ export class InMemoryUserRepository implements UserRepositoryPort {
     }
 
     async save(user: User): Promise<void> {
-        this.users.set(user.id, user);
+      for (const other of this.users.values()) {
+        if (other.id === user.id) continue;
+        if (user.isAdmin() && other.isAdmin()) throw new AdminAlreadyExistsError();
+        if (other.provider === user.provider && other.providerUserId === user.providerUserId) {
+          throw new UserAlreadyRegisteredError();
+        }
+      }
+      this.users.set(user.id, user);
     }
-}
+  }

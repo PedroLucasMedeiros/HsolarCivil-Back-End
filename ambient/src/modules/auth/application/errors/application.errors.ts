@@ -32,3 +32,10 @@ export class ForbiddenError extends Error {
     this.name = 'ForbiddenError';
   }
 }
+
+export class UserAlreadyRegisteredError extends Error {
+  constructor() {
+    super('A user with this social identity is already registered.');
+    this.name = 'UserAlreadyRegisteredError';
+  }
+}
